@@ -1,0 +1,487 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .nba-link-animated {
+            color: #333;
+            text-decoration: none;
+            position: relative;
+            transition: color 0.3s ease-out;
+        }
+        .nba-link-animated::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1d428a;
+            transition: width 0.3s ease-out;
+        }
+        .nba-link-animated:hover::after {
+            width: 100%;
+        }
+        .nba-link-animated:hover {
+
+            color: #4CAF50;
+        }
+        .nba-link-animated:hover::after {
+             width: 100%;
+             background-color: #4CAF50;
+        }
+
+        body { font-family: 'Inter', sans-serif; }
+
+        input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: border-color 0.15s ease-in-out;
+        }
+        input[type="number"]:focus, input[type="date"]:focus {
+            border-color: #2563eb;
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-extrabold text-blue-600">{{ user.username }} personnal Dashboard</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-gray-700 mr-4 hidden sm:inline">Welcome, <span class="font-semibold">{{ user.username }}</span>!</span>
+
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg text-sm transition duration-150 ease-in-out shadow-md">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+            <div id="messages-container" class="max-w-4xl mx-auto">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="p-3 mb-4 rounded-lg text-sm
+                            {% if 'success' in message.tags %}bg-green-100 text-green-700 border border-green-200
+                            {% else %}bg-red-100 text-red-700 border border-red-200{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                <div id="user-info-section" class="order-1 p-6 bg-white rounded-xl shadow-lg border border-gray-200 lg:col-span-4">
+                    <div class="flex justify-between items-center mb-6 border-b pb-2">
+                        <h2 class="text-2xl font-semibold text-blue-600">👤 Informations</h2>
+                        <a href="{% url 'informations' %}"
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-150">
+                            Update
+                        </a>
+                    </div>
+
+                    <dl class="divide-y divide-gray-100">
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Full Name</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">{{ user.first_name }} {{ user.last_name }}</dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Date of Birth</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if user.date_of_birth %}
+                                    {{ user.date_of_birth|date:"M d, Y" }}
+                                {% else %}
+                                    Not set
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Height</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if user.height %}
+                                    {{ user.height }} cm
+                                {% else %}
+                                    Not set
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Last Weight</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if last_weight_entry.weight %}
+                                    {{ last_weight_entry.weight }} kg ({{ last_weight_entry.date|date:"M d, Y" }})
+                                {% else %}
+                                    No entry logged
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Current City</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if user.current_city %}
+                                    {{ user.current_city }}
+                                {% else %}
+                                    Not set
+                                {% endif %}
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-6 p-4 rounded-lg
+                        {% if bmi_category == 'Obese' %}bg-red-100 text-red-800 border-red-200
+                        {% elif bmi_category == 'Overweight' %}bg-yellow-100 text-yellow-800 border-yellow-200
+                        {% elif bmi_category == 'Healthy weight' %}bg-green-100 text-green-800 border-green-200
+                        {% else %}bg-gray-100 text-gray-800 border-gray-200{% endif %}
+                        border shadow-inner">
+                        {% if user_bmi %}
+                            <p class="font-bold text-lg">
+                                Your BMI is {{ user_bmi }}
+                            </p>
+                            <p class="text-sm mt-1 font-semibold">
+                                You are classified as: **{{ bmi_category }}**
+                            </p>
+                        {% else %}
+                            <p class="text-sm font-medium">BMI not available. Please log your first weight and ensure your height is set.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div id="section-1" class="order-4 p-6 bg-white rounded-xl shadow-lg border border-gray-200 lg:col-span-12">
+                    <div class="flex justify-between items-center mb-6 border-b pb-2">
+                        <h2 class="text-2xl font-semibold text-blue-600">👨🏿‍⚕️ Health Tracker</h2>
+                        <a href="{% url 'entries_list' %}"
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-150">
+                            See All Weight Entries
+                        </a>
+                    </div>
+
+                    <h3 class="text-xl font-medium mb-4 text-gray-800 border-b pb-2">Weight Progression Over Time</h3>
+                    <div class="mb-8">
+                        <div class="mb-2">
+                            <span id="chart-val" class="text-5xl font-extrabold tracking-tight text-gray-900">–</span>
+                            <span class="text-gray-500">kg</span>
+                            <div id="chart-when" class="text-sm text-gray-500 h-5"></div>
+                        </div>
+                        <svg id="weightChart" viewBox="0 0 960 320" class="w-full h-auto" style="cursor:crosshair;touch-action:pan-y"></svg>
+                    </div>
+
+                    <h3 class="text-xl font-medium mb-4 text-gray-800 border-b pb-2">Recent Weight Entries</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weight (kg)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weight-history-body" class="bg-white divide-y divide-gray-200">
+                                {% for entry in weight_entries|slice:":5" %}
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ entry.date|date:"M d, Y" }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ entry.weight }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">No weight entries logged yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="section-3" class="order-2 p-6 bg-white rounded-xl shadow-lg border border-gray-200 lg:col-span-4">
+
+
+                    <form method="post" action="{% url 'dashboard' %}" id="weight-log-form">
+                        <div class="flex justify-between items-center mb-6 border-b pb-2">
+                            <h2 class="text-2xl font-semibold text-blue-600">➕ New Log Entry </h2>
+                            <button type="submit"
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-150">
+                                Save Entry
+                            </button>
+                        </div>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1" for="id_weight">Weight (kg)</label>
+                            {{ form.weight }} <p class="text-xs text-gray-500 mt-1">Weight must be a number.</p>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1" for="id_date">Date</label>
+                            {{ form.date }} </div>
+
+                        <div id="live-bmi-preview" class="p-3 mt-4 rounded-lg bg-indigo-100 text-indigo-700 border border-indigo-200 hidden">
+                            <p class="font-medium">Live BMI Preview:</p>
+                            <p id="live-bmi-value" class="text-lg font-bold"></p>
+                        </div>
+                    </form>
+                </div>
+                <div id="section-4" class="order-3 p-6 bg-white rounded-xl shadow-lg border border-gray-200 lg:col-span-4">
+
+                    <div class="flex justify-between items-center mb-6 border-b pb-2">
+                            <h2 class="text-2xl font-semibold text-blue-600">⛹🏿 Sports </h2>
+                            <a href="{% url 'informations' %}"
+                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-150">
+                                Update
+                            </a>
+                    </div>
+
+
+                    <dl class="divide-y divide-gray-100">
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Favorite NBA Team</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if user.nba_team %}
+                                    🏀 {{ user.nba_team }}
+                                {% else %}
+                                    Not set
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Favorite Soccer Team</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if user.soccer_team %}
+                                    ⚽ {{ user.soccer_team }}
+                                {% else %}
+                                    Not set
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium text-gray-500">Current Basketball Team</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+                                {% if user.current_basketball_team %}
+                                    ⛹️ {{ user.current_basketball_team }}
+                                {% else %}
+                                    Not set
+                                {% endif %}
+                             </dd>
+                        </div>
+                    </dl>
+                    <div>
+                        <a href="https://competitions.ffbb.com/ligues/idf/comites/0078/clubs/idf0078038/equipes/200000005370368" class="nba-link-animated">
+                            USMBB MAULOISE
+                        </a>
+                    </div>
+                    <div>
+                        <a href="https://www.nba.com/games" class="nba-link-animated">
+                             NBA Games
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+</main>
+
+
+
+
+
+    <script>
+
+
+
+        const userHeightCm = {{ user_height_cm }};
+        const initialLabels = JSON.parse('{{ chart_labels|safe }}');
+        const initialDataPoints = JSON.parse('{{ chart_data|safe }}');
+
+
+
+
+
+
+        function displayMessage(type, text) {
+            const container = document.getElementById('messages-container');
+            const color = type === 'success' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200';
+            const html = `
+                <div class="p-3 mb-4 rounded-lg text-sm border ${color}">
+                    ${text}
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+
+
+       // ---- Graphique SVG ----
+const GOAL = null; // mets par exemple 78 pour afficher une ligne d'objectif
+(function () {
+    const svg = document.getElementById('weightChart');
+    const valEl = document.getElementById('chart-val');
+    const whenEl = document.getElementById('chart-when');
+    if (!initialDataPoints.length) {
+        valEl.textContent = '–';
+        whenEl.textContent = 'Aucune pesée pour le moment.';
+        return;
+    }
+
+    const W = 960, H = 320, P = { l: 44, r: 16, t: 20, b: 30 };
+    const ws = initialDataPoints;
+    const times = initialLabels.map(l => new Date(l).getTime());
+    const lo = Math.min(...ws, GOAL ?? Infinity) - 1.5;
+    const hi = Math.max(...ws) + 1.5;
+    const t0 = times[0], span = Math.max(1, times[times.length - 1] - t0);
+
+    const pts = ws.map((w, i) => ({
+        w, label: initialLabels[i],
+        x: P.l + (times[i] - t0) / span * (W - P.l - P.r),
+        y: P.t + (1 - (w - lo) / (hi - lo)) * (H - P.t - P.b)
+    }));
+
+    let line = `M${pts[0].x},${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], cx = (a.x + b.x) / 2;
+        line += `C${cx},${a.y} ${cx},${b.y} ${b.x},${b.y}`;
+    }
+    const area = `${line}L${pts[pts.length - 1].x},${H - P.b}L${pts[0].x},${H - P.b}Z`;
+
+    let grid = '';
+    for (let i = 0; i <= 3; i++) {
+        const v = lo + (hi - lo) * i / 3, y = P.t + (1 - i / 3) * (H - P.t - P.b);
+        grid += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#e5e7eb"/>
+                 <text x="${P.l - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="#6b7280">${v.toFixed(0)}</text>`;
+    }
+
+    let goal = '';
+    if (GOAL) {
+        const gy = P.t + (1 - (GOAL - lo) / (hi - lo)) * (H - P.t - P.b);
+        goal = `<line x1="${P.l}" x2="${W - P.r}" y1="${gy}" y2="${gy}" stroke="#e8a33d" stroke-width="2" stroke-dasharray="6 6"/>
+                <text x="${W - P.r}" y="${gy - 8}" text-anchor="end" font-size="12" font-weight="600" fill="#e8a33d">Objectif ${GOAL} kg</text>`;
+    }
+
+    svg.innerHTML = `
+        <defs><linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2563eb" stop-opacity=".28"/>
+            <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+        </linearGradient></defs>
+        ${grid}${goal}
+        <path d="${area}" fill="url(#fillGrad)"/>
+        <path d="${line}" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"
+              pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">
+            <animate attributeName="stroke-dashoffset" from="1" to="0" dur=".9s" fill="freeze"/>
+        </path>
+        <g id="cursor">
+            <line y1="${P.t}" y2="${H - P.b}" stroke="#0f172a" stroke-opacity=".25"/>
+            <circle r="8" fill="#fff" stroke="#2563eb" stroke-width="4"/>
+        </g>`;
+
+    const cursor = svg.querySelector('#cursor');
+    function show(i) {
+        const p = pts[i];
+        cursor.setAttribute('transform', `translate(${p.x},0)`);
+        cursor.querySelector('circle').setAttribute('cy', p.y);
+        valEl.textContent = p.w.toFixed(1);
+        whenEl.textContent = p.label;
+    }
+    function move(ev) {
+        const r = svg.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width * W;
+        let best = 0, bd = Infinity;
+        pts.forEach((p, i) => { const d = Math.abs(p.x - x); if (d < bd) { bd = d; best = i; } });
+        show(best);
+    }
+    svg.addEventListener('pointermove', move);
+    svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerleave', () => show(pts.length - 1));
+    show(pts.length - 1);
+})();
+
+
+
+        function calculateBmiJs(weightKg, heightCm) {
+
+            if (!weightKg || !heightCm || heightCm === 0) {
+                return { bmi: null, category: null, message: "Enter weight and set height for BMI preview." };
+            }
+
+
+
+            const heightM = heightCm / 100;
+
+
+            let bmi = weightKg / (heightM * heightM);
+
+
+            bmi = parseFloat(bmi.toFixed(1));
+
+            let category;
+            if (bmi < 18.5) {
+                category = "Underweight";
+            } else if (bmi < 25) {
+                category = "Healthy weight";
+            } else if (bmi < 30) {
+                category = "Overweight";
+            } else {
+                category = "Obese";
+            }
+
+            return { bmi: bmi, category: category, message: `Your estimated BMI is ${bmi}, classifying you as: ${category}.` };
+        }
+
+
+
+        const weightInput = document.getElementById('id_weight');
+        const previewContainer = document.getElementById('live-bmi-preview');
+        const previewValue = document.getElementById('live-bmi-value');
+
+
+        if (userHeightCm > 0 && weightInput) {
+
+            weightInput.addEventListener('input', function() {
+                const currentWeight = parseFloat(this.value);
+
+                if (isNaN(currentWeight) || currentWeight <= 0) {
+                    previewContainer.classList.add('hidden');
+                    return;
+                }
+
+                const result = calculateBmiJs(currentWeight, userHeightCm);
+
+                if (result.bmi) {
+                    previewValue.textContent = result.message;
+                    previewContainer.classList.remove('hidden');
+
+
+                    let colorClass = 'bg-indigo-100 text-indigo-700 border-indigo-200';
+                    if (result.category === 'Obese') colorClass = 'bg-red-100 text-red-800 border-red-200';
+                    else if (result.category === 'Overweight') colorClass = 'bg-yellow-100 text-yellow-800 border-yellow-200';
+                    else if (result.category === 'Healthy weight') colorClass = 'bg-green-100 text-green-800 border-green-200';
+
+
+                    previewContainer.className = `p-3 mt-4 rounded-lg border shadow-inner ${colorClass}`;
+                }
+            });
+        }
+
+
+
+    </script>
+</body>
+</html>
