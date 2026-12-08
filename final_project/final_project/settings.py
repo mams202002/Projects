@@ -104,3 +104,9 @@ LOGIN_URL = "login"
 LOGOUT_REDIRECT_URL = "login"
 
 AUTH_USER_MODEL = "project.CustomUser"
+
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
